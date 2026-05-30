@@ -4,6 +4,7 @@ const cors = require('cors');
 const { paymentMiddleware, x402ResourceServer } = require('@x402/express');
 const { bazaarResourceServerExtension } = require('@x402/extensions');
 const { ExactEvmScheme } = require('@x402/evm/exact/server');
+const { UptoEvmScheme } = require('@x402/evm/upto/server');
 const { HTTPFacilitatorClient } = require('@x402/core/server');
 
 const grantsRouter = require('./routes/grants');
@@ -40,12 +41,13 @@ try {
   const facilitatorClient = new HTTPFacilitatorClient({ url: rawConfig.url, createAuthHeaders: rawConfig.createAuthHeaders });
   const x402Server = new x402ResourceServer(facilitatorClient)
     .register(X402_NETWORK, new ExactEvmScheme())
+    .register(X402_NETWORK, new UptoEvmScheme())
     .registerExtension(bazaarResourceServerExtension);
 
   app.use(paymentMiddleware(
     {
       'GET /x402/health/grants': {
-        accepts: [{ scheme: 'exact', price: '$0.005', network: X402_NETWORK, payTo: PAY_TO }],
+        accepts: [{ scheme: 'exact', price: '$0.005', network: X402_NETWORK, payTo: PAY_TO }, { scheme: 'upto', price: '$0.005', network: X402_NETWORK, payTo: PAY_TO }],
         description: 'NIH research grants — funded projects with award amounts, PIs, organizations, and abstracts. Filter by query, fiscal year, and institution.',
         extensions: { bazaar: { info: {
           description: 'NIH research grant data from RePORTER. Search active grants by topic, institution, or fiscal year. Returns award amounts and PI details.',
@@ -63,7 +65,7 @@ try {
       },
 
       'GET /x402/health/global': {
-        accepts: [{ scheme: 'exact', price: '$0.001', network: X402_NETWORK, payTo: PAY_TO }],
+        accepts: [{ scheme: 'exact', price: '$0.001', network: X402_NETWORK, payTo: PAY_TO }, { scheme: 'upto', price: '$0.001', network: X402_NETWORK, payTo: PAY_TO }],
         description: 'WHO Global Health Observatory — life expectancy, obesity, alcohol, air pollution by country.',
         extensions: { bazaar: { info: {
           description: 'WHO Global Health Observatory data. Get life expectancy, BMI/obesity, alcohol consumption, air pollution (PM2.5), and more by country and year.',
@@ -80,7 +82,7 @@ try {
       },
 
       'GET /x402/health/variants': {
-        accepts: [{ scheme: 'exact', price: '$0.005', network: X402_NETWORK, payTo: PAY_TO }],
+        accepts: [{ scheme: 'exact', price: '$0.005', network: X402_NETWORK, payTo: PAY_TO }, { scheme: 'upto', price: '$0.005', network: X402_NETWORK, payTo: PAY_TO }],
         description: 'ClinVar genetic variants — pathogenic/benign variants for any gene with clinical significance and conditions.',
         extensions: { bazaar: { info: {
           description: 'NCBI ClinVar genetic variant data. Search variants by gene symbol and clinical significance (pathogenic, benign, uncertain).',
@@ -97,7 +99,7 @@ try {
       },
 
       'GET /x402/health/protein': {
-        accepts: [{ scheme: 'exact', price: '$0.005', network: X402_NETWORK, payTo: PAY_TO }],
+        accepts: [{ scheme: 'exact', price: '$0.005', network: X402_NETWORK, payTo: PAY_TO }, { scheme: 'upto', price: '$0.005', network: X402_NETWORK, payTo: PAY_TO }],
         description: 'Human Protein Atlas — gene/protein expression by tissue and brain region.',
         extensions: { bazaar: { info: {
           description: 'Human Protein Atlas expression data. Get tissue-specific and brain-regional RNA expression levels for any gene.',
